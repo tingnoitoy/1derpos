@@ -1,0 +1,17 @@
+{
+    "version": 2,
+    "bunVersion": "1.x",
+    "rewrites": [
+        {
+            "source": "/api/(.*)",
+            "destination": "/api/index.ts"
+        },
+        {
+            "source": "/(.*)",
+            "destination": "/index.html"
+        }
+    ],
+    "buildCommand": "bun install && cd frontend && bun install && bun run build",
+    "outputDirectory": "frontend/dist",
+    "framework": "vite"
+}

@@ -1,0 +1,568 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model booking_payments {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  booking_id       String         @db.Uuid
+  amount           Decimal        @db.Decimal(10, 2)
+  payment_method   payment_method
+  payment_type     String?        @default("deposit") @db.VarChar(50)
+  reference_number String?        @db.VarChar(255)
+  notes            String?
+  created_at       DateTime?      @default(now()) @db.Timestamptz(6)
+  created_by       String?        @db.Uuid
+  bookings         bookings       @relation(fields: [booking_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  employees        employees?     @relation(fields: [created_by], references: [id], onUpdate: NoAction)
+
+  @@index([booking_id], map: "idx_booking_payments_booking_id")
+  @@index([created_at], map: "idx_booking_payments_created_at")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model bookings {
+  id                  String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customer_id         String             @db.Uuid
+  employee_id         String?            @db.Uuid
+  booking_number      String             @unique @db.VarChar(50)
+  event_name          String             @db.VarChar(255)
+  event_date          DateTime           @db.Timestamptz(6)
+  event_end_date      DateTime?          @db.Timestamptz(6)
+  guest_count         Int                @default(1)
+  kids_count          Int?               @default(0)
+  status              booking_status?    @default(pending)
+  package_details     Json?
+  total_amount        Decimal            @default(0) @db.Decimal(10, 2)
+  deposit_amount      Decimal?           @default(0) @db.Decimal(10, 2)
+  deposit_paid        Boolean?           @default(false)
+  deposit_paid_at     DateTime?          @db.Timestamptz(6)
+  balance_amount      Decimal?           @default(0) @db.Decimal(10, 2)
+  special_requests    String?
+  notes               String?
+  created_at          DateTime?          @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime?          @default(now()) @db.Timestamptz(6)
+  confirmed_at        DateTime?          @db.Timestamptz(6)
+  cancelled_at        DateTime?          @db.Timestamptz(6)
+  cancellation_reason String?
+  booking_payments    booking_payments[]
+  customers           customers          @relation(fields: [customer_id], references: [id], onUpdate: NoAction)
+  employees           employees?         @relation(fields: [employee_id], references: [id], onUpdate: NoAction)
+
+  @@index([booking_number], map: "idx_bookings_booking_number")
+  @@index([created_at], map: "idx_bookings_created_at")
+  @@index([customer_id], map: "idx_bookings_customer_id")
+  @@index([employee_id], map: "idx_bookings_employee_id")
+  @@index([event_date], map: "idx_bookings_event_date")
+  @@index([status], map: "idx_bookings_status")
+}
+
+model categories {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String
+  created_at DateTime     @default(now())
+  updated_at DateTime
+  menu_items menu_items[]
+}
+
+model menu_addons {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String   @unique
+  price      Float    @default(0)
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model customer_credits {
+  id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customer_id       String         @db.Uuid
+  source_session_id String?        @db.Uuid
+  initial_amount    Decimal        @db.Decimal(10, 2)
+  remaining_amount  Decimal        @db.Decimal(10, 2)
+  expires_at        DateTime       @db.Timestamptz(6)
+  is_used           Boolean?       @default(false)
+  created_at        DateTime?      @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime?      @default(now()) @updatedAt @db.Timestamptz(6)
+  customers         customers      @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  play_sessions     play_sessions? @relation(fields: [source_session_id], references: [id], onUpdate: NoAction, map: "fk_customer_credits_source_session")
+
+  @@index([customer_id], map: "idx_customer_credits_customer_id")
+  @@index([expires_at], map: "idx_customer_credits_expires_at")
+  @@index([is_used], map: "idx_customer_credits_is_used")
+  @@index([source_session_id], map: "idx_customer_credits_source_session_id")
+}
+
+model customers {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name             String
+  phone            String             @unique
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime           @default(now()) @updatedAt @db.Timestamptz(6)
+  line_id          String?            @db.VarChar(255)
+  email            String?            @db.VarChar(255)
+  notes            String?
+  bookings         bookings[]
+  customer_credits customer_credits[]
+  kids             kids[]
+  orders           orders[]
+  play_sessions    play_sessions[]
+
+  @@index([line_id], map: "idx_customers_line_id")
+  @@index([phone], map: "idx_customers_phone")
+}
+
+model dynamic_permissions {
+  id                       String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  permission_name          String                     @db.VarChar(200)
+  permission_identifier    String                     @unique @db.VarChar(100)
+  description              String?
+  category                 String                     @default("general") @db.VarChar(50)
+  is_active                Boolean                    @default(true)
+  created_at               DateTime?                  @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime?                  @default(now()) @updatedAt @db.Timestamptz(6)
+  role_dynamic_permissions role_dynamic_permissions[]
+
+  @@index([category], map: "idx_dynamic_permissions_category")
+  @@index([permission_identifier], map: "idx_dynamic_permissions_identifier")
+}
+
+model dynamic_roles {
+  id                       String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  role_name                String                     @unique @db.VarChar(100)
+  description              String?
+  is_active                Boolean                    @default(true)
+  created_at               DateTime?                  @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime?                  @default(now()) @updatedAt @db.Timestamptz(6)
+  role_dynamic_permissions role_dynamic_permissions[]
+  user_dynamic_roles       user_dynamic_roles[]
+
+  @@index([role_name], map: "idx_dynamic_roles_name")
+}
+
+model employees {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name               String
+  username           String               @unique
+  pin_code           String?
+  password           String?
+  is_active          Boolean              @default(true)
+  created_at         DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime             @default(now()) @updatedAt @db.Timestamptz(6)
+  role               String?              @default("staff")
+  booking_payments   booking_payments[]
+  bookings           bookings[]
+  orders             orders[]
+  stock_transactions stock_transactions[]
+  user_dynamic_roles user_dynamic_roles[]
+  user_roles         user_roles[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model inventory_items {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name               String               @db.VarChar(255)
+  description        String?
+  unit               inventory_unit
+  current_stock      Decimal              @default(0) @db.Decimal(10, 3)
+  minimum_stock      Decimal?             @default(0) @db.Decimal(10, 3)
+  maximum_stock      Decimal?             @db.Decimal(10, 3)
+  unit_cost          Decimal?             @db.Decimal(10, 2)
+  supplier_name      String?              @db.VarChar(255)
+  supplier_contact   String?              @db.VarChar(255)
+  notes              String?
+  is_active          Boolean?             @default(true)
+  created_at         DateTime?            @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime?            @default(now()) @db.Timestamptz(6)
+  recipes            recipes[]
+  stock_transactions stock_transactions[]
+
+  @@index([current_stock], map: "idx_inventory_items_current_stock")
+  @@index([is_active], map: "idx_inventory_items_is_active")
+  @@index([name], map: "idx_inventory_items_name")
+}
+
+model kids {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customer_id       String              @db.Uuid
+  name              String              @db.VarChar(255)
+  birthdate         DateTime?           @db.Date
+  allergies         String[]
+  notes             String?
+  created_at        DateTime?           @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime?           @default(now()) @db.Timestamptz(6)
+  customers         customers           @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  play_session_kids play_session_kids[]
+
+  @@index([customer_id], map: "idx_kids_customer_id")
+}
+
+model menu_items {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String
+  price        Float
+  category_id  String        @db.Uuid
+  description  String?       @db.Text
+  image_url    String?       @db.Text
+  is_available Boolean       @default(true)
+  created_at   DateTime      @default(now())
+  updated_at   DateTime
+  categories   categories    @relation(fields: [category_id], references: [id])
+  order_items  order_items[]
+  recipes      recipes[]
+}
+
+model order_items {
+  id                   String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id             String        @db.Uuid
+  menu_item_id         String        @db.Uuid
+  quantity             Int
+  unit_price           Float
+  subtotal             Float
+  kitchen_status       KitchenStatus @default(PENDING)
+  kitchen_started_at   DateTime?
+  kitchen_ready_at     DateTime?
+  modifiers            Json?
+  special_instructions String?
+  created_at           DateTime      @default(now())
+  updated_at           DateTime
+  menu_items           menu_items    @relation(fields: [menu_item_id], references: [id])
+  orders               orders        @relation(fields: [order_id], references: [id], onDelete: Cascade)
+}
+
+model orders {
+  id                 String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  table_id           String?         @db.Uuid
+  customer_id        String?         @db.Uuid
+  employee_id        String          @db.Uuid
+  order_number       String          @unique
+  status             OrderStatus     @default(PENDING)
+  sub_total          Float           @default(0)
+  tax_amount         Float           @default(0)
+  service_charge     Float           @default(0)
+  discount_amount    Float           @default(0)
+  final_total        Float           @default(0)
+  notes              String?
+  created_at         DateTime        @default(now())
+  updated_at         DateTime
+  credit_used_amount Decimal?        @default(0) @db.Decimal(10, 2)
+  payment_method     payment_method?
+  amount_paid        Decimal?        @db.Decimal(10, 2)
+  change_amount      Decimal?        @db.Decimal(10, 2)
+  order_items        order_items[]
+  customers          customers?      @relation(fields: [customer_id], references: [id], onDelete: Restrict)
+  employees          employees       @relation(fields: [employee_id], references: [id])
+  tables             tables?         @relation(fields: [table_id], references: [id], onDelete: Restrict)
+}
+
+model permissions {
+  id                    String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  permission_name       String
+  permission_identifier String             @unique
+  description           String?
+  category              String             @default("general")
+  is_active             Boolean            @default(true)
+  created_at            DateTime           @default(now())
+  updated_at            DateTime
+  role_permissions      role_permissions[]
+
+  @@index([category])
+  @@index([permission_identifier])
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model play_area_qrcodes {
+  id               String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code             String     @unique @db.VarChar(20)
+  play_area_id     String     @db.Uuid
+  status           String     @default("generated") @db.VarChar(20)
+  created_at       DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime   @default(now()) @db.Timestamptz(6)
+  checkin_time     DateTime?  @db.Timestamptz(6)
+  checkout_time    DateTime?  @db.Timestamptz(6)
+  duration_minutes Int?
+  play_areas       play_areas @relation(fields: [play_area_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([checkin_time], map: "idx_play_area_qrcodes_checkin_time")
+  @@index([checkout_time], map: "idx_play_area_qrcodes_checkout_time")
+  @@index([code], map: "idx_play_area_qrcodes_code")
+  @@index([play_area_id], map: "idx_play_area_qrcodes_play_area_id")
+  @@index([status], map: "idx_play_area_qrcodes_status")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model play_areas {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name              String              @db.VarChar(255)
+  area_type         play_area_type
+  description       String?
+  capacity          Int                 @default(20)
+  current_count     Int                 @default(0)
+  is_active         Boolean?            @default(true)
+  created_at        DateTime?           @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime?           @default(now()) @db.Timestamptz(6)
+  play_area_qrcodes play_area_qrcodes[]
+  play_session_kids play_session_kids[]
+
+  @@index([area_type], map: "idx_play_areas_area_type")
+  @@index([is_active], map: "idx_play_areas_is_active")
+}
+
+model play_packages {
+  id                       String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                     String              @db.VarChar(255)
+  description              String?
+  price                    Decimal             @db.Decimal(10, 2)
+  duration_minutes         Int?
+  credit_conversion_amount Decimal             @db.Decimal(10, 2)
+  is_active                Boolean?            @default(true)
+  area_type                play_area_type?
+  created_at               DateTime?           @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime?           @default(now()) @db.Timestamptz(6)
+  play_session_kids        play_session_kids[]
+
+  @@index([is_active], map: "idx_play_packages_is_active")
+  @@index([area_type], map: "idx_play_packages_area_type")
+}
+
+model play_session_kids {
+  id                      String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  play_session_id         String         @db.Uuid
+  kid_id                  String         @db.Uuid
+  play_package_id         String?        @db.Uuid
+  tracker_id              String         @unique @db.VarChar(50)
+  qr_code_data            String
+  check_in_time           DateTime?      @default(now()) @db.Timestamptz(6)
+  check_out_time          DateTime?      @db.Timestamptz(6)
+  expected_check_out_time DateTime?      @db.Timestamptz(6)
+  overtime_minutes        Int?           @default(0)
+  overtime_fee            Decimal?       @default(0) @db.Decimal(10, 2)
+  package_price           Decimal?       @default(0) @db.Decimal(10, 2)
+  created_at              DateTime?      @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime?      @default(now()) @db.Timestamptz(6)
+  area_id                 String?        @db.Uuid
+  play_areas              play_areas?    @relation(fields: [area_id], references: [id], onUpdate: NoAction)
+  kids                    kids           @relation(fields: [kid_id], references: [id], onUpdate: NoAction)
+  play_packages           play_packages? @relation(fields: [play_package_id], references: [id], onUpdate: NoAction)
+  play_sessions           play_sessions  @relation(fields: [play_session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([area_id], map: "idx_play_session_kids_area_id")
+  @@index([check_in_time], map: "idx_play_session_kids_check_in_time")
+  @@index([check_out_time], map: "idx_play_session_kids_check_out_time")
+  @@index([kid_id], map: "idx_play_session_kids_kid_id")
+  @@index([play_session_id], map: "idx_play_session_kids_session_id")
+  @@index([tracker_id], map: "idx_play_session_kids_tracker_id")
+}
+
+model play_sessions {
+  id                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customer_id           String               @db.Uuid
+  status                play_session_status? @default(active)
+  total_amount          Decimal              @default(0) @db.Decimal(10, 2)
+  created_at            DateTime?            @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime?            @default(now()) @db.Timestamptz(6)
+  completed_at          DateTime?            @db.Timestamptz(6)
+  check_out_time        DateTime?            @db.Timestamptz(6)
+  actual_check_out_time DateTime?            @db.Timestamptz(6)
+  overtime_minutes      Int?                 @default(0)
+  overtime_fee          Decimal?             @default(0) @db.Decimal(10, 2)
+  customer_credits      customer_credits[]
+  play_session_kids     play_session_kids[]
+  customers             customers            @relation(fields: [customer_id], references: [id], onUpdate: NoAction)
+
+  @@index([created_at], map: "idx_play_sessions_created_at")
+  @@index([customer_id], map: "idx_play_sessions_customer_id")
+  @@index([status], map: "idx_play_sessions_status")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model recipes {
+  id                String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  menu_item_id      String          @db.Uuid
+  inventory_item_id String          @db.Uuid
+  quantity_used     Decimal         @db.Decimal(10, 3)
+  notes             String?
+  created_at        DateTime?       @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime?       @default(now()) @db.Timestamptz(6)
+  inventory_items   inventory_items @relation(fields: [inventory_item_id], references: [id], onUpdate: NoAction)
+  menu_items        menu_items      @relation(fields: [menu_item_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([menu_item_id, inventory_item_id])
+  @@index([inventory_item_id], map: "idx_recipes_inventory_item_id")
+  @@index([menu_item_id], map: "idx_recipes_menu_item_id")
+}
+
+model role_dynamic_permissions {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  role_id             String              @db.Uuid
+  permission_id       String              @db.Uuid
+  created_at          DateTime?           @default(now()) @db.Timestamptz(6)
+  dynamic_permissions dynamic_permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  dynamic_roles       dynamic_roles       @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([role_id, permission_id])
+  @@index([role_id], map: "idx_role_dynamic_permissions_role")
+}
+
+model role_permissions {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  role_id       String      @db.Uuid
+  permission_id String      @db.Uuid
+  created_at    DateTime    @default(now())
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade)
+  roles         roles       @relation(fields: [role_id], references: [id], onDelete: Cascade)
+
+  @@unique([role_id, permission_id])
+  @@index([permission_id])
+  @@index([role_id])
+}
+
+model roles {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  role_name        String             @unique
+  description      String?
+  is_active        Boolean            @default(true)
+  created_at       DateTime           @default(now())
+  updated_at       DateTime
+  role_permissions role_permissions[]
+  user_roles       user_roles[]
+
+  @@index([role_name])
+}
+
+model stock_transactions {
+  id                String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  inventory_item_id String                 @db.Uuid
+  transaction_type  stock_transaction_type
+  quantity          Decimal                @db.Decimal(10, 3)
+  previous_stock    Decimal                @db.Decimal(10, 3)
+  new_stock         Decimal                @db.Decimal(10, 3)
+  unit_cost         Decimal?               @db.Decimal(10, 2)
+  total_cost        Decimal?               @db.Decimal(10, 2)
+  reference_id      String?                @db.Uuid
+  reference_type    String?                @db.VarChar(50)
+  notes             String?
+  created_by        String?                @db.Uuid
+  created_at        DateTime?              @default(now()) @db.Timestamptz(6)
+  employees         employees?             @relation(fields: [created_by], references: [id], onUpdate: NoAction)
+  inventory_items   inventory_items        @relation(fields: [inventory_item_id], references: [id], onUpdate: NoAction)
+
+  @@index([created_at], map: "idx_stock_transactions_created_at")
+  @@index([inventory_item_id], map: "idx_stock_transactions_inventory_item_id")
+  @@index([reference_id, reference_type], map: "idx_stock_transactions_reference")
+  @@index([transaction_type], map: "idx_stock_transactions_type")
+}
+
+model tables {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String   @unique
+  seats        Int      @default(4)
+  status       String   @default("AVAILABLE")
+  created_at   DateTime @default(now())
+  updated_at   DateTime
+  qr_code_data String?
+  orders       orders[]
+}
+
+model user_dynamic_roles {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String        @db.Uuid
+  role_id       String        @db.Uuid
+  created_at    DateTime?     @default(now()) @db.Timestamptz(6)
+  dynamic_roles dynamic_roles @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  employees     employees     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, role_id])
+  @@index([user_id], map: "idx_user_dynamic_roles_user")
+}
+
+model user_roles {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  role_id    String    @db.Uuid
+  created_at DateTime  @default(now())
+  roles      roles     @relation(fields: [role_id], references: [id], onDelete: Cascade)
+  employees  employees @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, role_id])
+  @@index([role_id])
+  @@index([user_id])
+}
+
+enum KitchenStatus {
+  PENDING
+  PREPARING
+  READY
+  SERVED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  PAID
+  CANCELLED
+}
+
+enum booking_status {
+  pending
+  confirmed
+  cancelled
+  completed
+  no_show
+}
+
+enum inventory_unit {
+  kg
+  g
+  l
+  ml
+  piece
+  pack
+  bottle
+  can
+  box
+}
+
+enum payment_method {
+  cash
+  qr_promptpay
+  card
+  credit
+}
+
+enum play_area_type {
+  small_kids
+  big_kids
+}
+
+enum play_session_status {
+  active
+  completed
+  cancelled
+}
+
+enum stock_transaction_type {
+  stock_in
+  stock_out
+  adjustment
+  waste
+  order_deduction
+}
+
+model daily_order_counters {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  date_part  String   @unique @db.VarChar(10) // Format: DDMMYY
+  sequence   Int      @default(0)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([date_part])
+}

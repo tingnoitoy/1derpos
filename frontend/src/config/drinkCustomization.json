@@ -1,0 +1,126 @@
+{
+  "commonNotes": [
+    {
+      "id": "ice-less",
+      "label": "น้ำแข็งน้อย",
+      "category": "ice",
+      "icon": "🧊"
+    },
+    {
+      "id": "no-ice",
+      "label": "ไม่ใส่น้ำแข็ง",
+      "category": "ice",
+      "icon": "🚫"
+    },
+    {
+      "id": "ice-more",
+      "label": "น้ำแข็งเยอะ",
+      "category": "ice",
+      "icon": "🧊🧊"
+    },
+    {
+      "id": "no-whip",
+      "label": "ไม่ใส่วิปครีม",
+      "category": "topping",
+      "icon": "🚫"
+    },
+    {
+      "id": "extra-whip",
+      "label": "ใส่วิปครีมเพิ่ม",
+      "category": "topping",
+      "icon": "🍦"
+    },
+    {
+      "id": "extra-syrup",
+      "label": "ใส่ซีรัปเพิ่ม",
+      "category": "topping",
+      "icon": "🍯"
+    },
+    {
+      "id": "condensed-milk",
+      "label": "นมข้นหวาน",
+      "category": "milk",
+      "icon": "🥛"
+    },
+    {
+      "id": "fresh-milk",
+      "label": "นมสด",
+      "category": "milk",
+      "icon": "🥛"
+    },
+    {
+      "id": "soy-milk",
+      "label": "นมถั่วเหลือง",
+      "category": "milk",
+      "icon": "🌱"
+    },
+    {
+      "id": "almond-milk",
+      "label": "นมอัลมอนด์",
+      "category": "milk",
+      "icon": "🌰"
+    },
+    {
+      "id": "oat-milk",
+      "label": "นมข้าวโอ๊ต",
+      "category": "milk",
+      "icon": "🌾"
+    },
+    {
+      "id": "extra-shot",
+      "label": "เพิ่ม shot กาแฟ",
+      "category": "coffee",
+      "icon": "☕"
+    },
+    {
+      "id": "decaf",
+      "label": "กาแฟดีคาเฟอีน",
+      "category": "coffee",
+      "icon": "☕"
+    },
+    {
+      "id": "extra-foam",
+      "label": "ฟองนมเยอะ",
+      "category": "foam",
+      "icon": "☁️"
+    },
+    {
+      "id": "less-foam",
+      "label": "ฟองนมน้อย",
+      "category": "foam",
+      "icon": "☁️"
+    }
+  ],
+  "categories": [
+    {
+      "id": "ice",
+      "name": "น้ำแข็ง",
+      "icon": "🧊"
+    },
+    {
+      "id": "topping",
+      "name": "ท็อปปิ้ง",
+      "icon": "🍦"
+    },
+    {
+      "id": "milk",
+      "name": "นม",
+      "icon": "🥛"
+    },
+    {
+      "id": "sweetness",
+      "name": "ความหวาน",
+      "icon": "🍯"
+    },
+    {
+      "id": "coffee",
+      "name": "กาแฟ",
+      "icon": "☕"
+    },
+    {
+      "id": "foam",
+      "name": "ฟองนม",
+      "icon": "☁️"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Source code
+*.ts text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.sql text eol=lf
+*.sh text eol=lf
+
+# Documentation
+*.txt text eol=lf
+README* text eol=lf
+LICENSE text eol=lf
+
+# Config files
+.env* text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+tsconfig.json text eol=lf
+package.json text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.tar.gz binary
+*.tgz binary
+
+# Archives
+*.7z binary
+*.gz binary
+*.tar binary
+*.rar binary
+
+# Exclude files from export
+.gitignore export-ignore
+.gitattributes export-ignore
+.github export-ignore

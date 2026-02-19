@@ -1,0 +1,109 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+bun.lockb
+
+# testing
+/coverage
+*.test.ts
+*.spec.ts
+
+# production
+/build
+/dist
+
+# misc
+.DS_Store
+*.pem
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+bun-debug.log*
+
+# local env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# vercel
+.vercel
+
+# logs
+**/*.trace
+**/*.zip
+**/*.tar.gz
+**/*.tgz
+**/*.log
+logs/
+*.log
+server.log
+server.pid
+
+# package locks (keep bun.lock only)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# bun
+**/*.bun
+
+# database
+*.sql.backup
+*.dump
+/backups
+/dumps
+
+# OS generated files
+Thumbs.db
+Desktop.ini
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+.temp/
+tmp/
+
+# PM2
+.pm2/
+ecosystem.config.js.backup
+
+# Docker volumes
+postgres_data/
+pgdata/
+
+# Certificates
+*.key
+*.crt
+*.pem
+*.cert
+ssl/
+
+# Uploads
+uploads/
+public/uploads/

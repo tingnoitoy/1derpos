@@ -1,0 +1,88 @@
+.read-the-docs {
+    color: #888;
+}
+
+/* Print styles for aiyin thermal receipt printer */
+@media print {
+    @page {
+        size: 58mm auto;
+        margin: 0;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        background: white;
+        font-size: 10px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Show only the receipt content when printing */
+    body > *:not(#receipt-print-container) {
+        display: none !important;
+    }
+
+    /* Create a temporary container for printing */
+    #receipt-print-container {
+        position: static !important;
+        display: block !important;
+        width: 58mm !important;
+        background: white !important;
+        color: black !important;
+        padding: 2mm 1mm !important;
+        margin: 0 !important;
+        font-size: 10px !important;
+        font-family: monospace !important;
+        overflow: hidden !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+
+    /* Ensure all text is black and visible */
+    #receipt-print-container * {
+        color: black !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        background: transparent !important;
+        border-color: black !important;
+    }
+
+    /* Ensure text fits within paper width */
+    #receipt-print-container .MuiTypography-root {
+        font-size: inherit !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        max-width: 100% !important;
+    }
+
+    /* For item names that might be too long */
+    #receipt-print-container .MuiBox-root {
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        max-width: 100% !important;
+    }
+
+    /* Special handling for the total amount */
+    #receipt-print-container .MuiBox-root[style*="fontWeight: 700"] {
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+    }
+
+    /* Ensure borders are visible */
+    #receipt-print-container .MuiBox-root[style*="borderTop"] {
+        border-top: 1px dashed black !important;
+    }
+
+    #receipt-print-container .MuiBox-root[style*="borderTop: 1px solid"] {
+        border-top: 1px solid black !important;
+    }
+
+    /* Add space at the bottom for paper feed */
+    #receipt-print-container .paper-feed {
+        height: 15mm;
+        width: 100%;
+    }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "1derland",
+  "version": "1.0.50",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "concurrently \"bun run dev:backend\" \"bun run dev:frontend\"",
+    "dev:backend": "bun run --watch src/index.ts",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "bun install && cd frontend && bun install && bun run build",
+    "db:setup": "bunx prisma db push && bunx prisma generate",
+    "db:add-users": "bun run src/scripts/add-default-users.ts",
+    "db:seed-play-areas": "bun run src/scripts/seed-play-areas.ts",
+    "db:seed-tables": "bun run src/scripts/seed-tables.ts"
+  },
+  "dependencies": {
+    "@elysiajs/cors": "^1.0.2",
+    "@elysiajs/cron": "^1.4.1",
+    "@elysiajs/html": "^1.4.0",
+    "@elysiajs/jwt": "^1.0.2",
+    "@elysiajs/static": "^1.4.7",
+    "@elysiajs/swagger": "^1.0.5",
+    "@prisma/client": "5",
+    "bcrypt": "^5.1.1",
+    "elysia": "^1.4.13",
+    "nanoid": "^5.0.4",
+    "qrcode": "^1.5.3",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.2",
+    "@types/qrcode": "^1.5.5",
+    "baseline-browser-mapping": "^2.9.14",
+    "bun-types": "latest",
+    "concurrently": "^9.2.1",
+    "prisma": "5"
+  },
+  "module": "src/index.js"
+}

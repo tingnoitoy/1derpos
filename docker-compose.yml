@@ -1,0 +1,83 @@
+version: "3.8"
+services:
+  app:
+    container_name: 1derland-app
+    build: .
+    restart: always
+    expose:
+      - "3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - 1derland-net
+    environment:
+      - DATABASE_URL=postgresql://1derland:123456@db:5432/1derland
+      - PORT=3000
+      - NODE_ENV=production
+      - TIMEZONE=Asia/Bangkok
+      - CREDIT_EXPIRY_HOURS=24
+      - ENABLE_SWAGGER=true
+      - ENABLE_CORS=true
+      - API_BASE_URL=https://1dland.com
+      # nginx-proxy configuration
+      - VIRTUAL_HOST=1dland.com,127.0.0.1,localhost
+      - VIRTUAL_PORT=3000
+    volumes:
+      - ./backups:/app/backups
+    depends_on:
+      - db
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: 1derland-tunnel
+    restart: always
+    command: tunnel run
+    environment:
+      - TUNNEL_TOKEN=xxxx
+    networks:
+      - 1derland-net
+    depends_on:
+      - nginx-proxy
+
+  nginx-proxy:
+    image: nginxproxy/nginx-proxy
+    container_name: 1derland-proxy
+    restart: always
+    environment:
+      - DEFAULT_HOST=127.0.0.1
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+      - ./certs:/etc/nginx/certs
+      - vhost:/etc/nginx/vhost.d
+      - html:/usr/share/nginx/html
+    networks:
+      - 1derland-net
+
+  db:
+    image: postgres:15-alpine
+    container_name: 1derland-db
+    restart: always
+    environment:
+      POSTGRES_USER: 1derland
+      POSTGRES_PASSWORD: "123456"
+      POSTGRES_DB: 1derland
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - 1derland-net
+
+volumes:
+  postgres_data:
+  certs:
+  vhost:
+  html:
+  acme:
+
+networks:
+  1derland-net:
+    driver: bridge
